@@ -7,6 +7,18 @@
 # for the system packages; av's start script points PACVIM_MAPS at the
 # maps next to it instead.
 set -eu
+if [ -n "${MSYSTEM:-}" ]; then
+  # Windows (MSYS2): PDCurses built here and winpthreads, both static;
+  # the maps sit beside pacvim.exe (src/game.cpp)
+  sh asciiverse/win-pdcurses.sh
+  pdc=$(cygpath -m "$PWD/build/pdcurses")
+  make clean >/dev/null
+  make CXX="${CXX:-clang++}" TARGET=pacvim.exe MAPDIR=maps \
+    CXXFLAGS="-std=c++11 -O2 -DPDC_WIDE -DPDC_FORCE_UTF8 -I$pdc -DMAPS_LOCATION='\"maps\"'" \
+    LDFLAGS="-static" LDLIBS="$pdc/pdcurses.a -lpthread"
+  strip pacvim.exe
+  exit 0
+fi
 if [ -f /etc/alpine-release ]; then
   apk add --no-cache build-base pkgconf ncurses-dev ncurses-static >/dev/null
   ldflags="-static"

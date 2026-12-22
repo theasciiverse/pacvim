@@ -20,6 +20,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <vector>
 #include <iostream>
 #include <cstdlib>
+#include <cstring>
+#ifdef _WIN32
+// Asciiverse: the one Windows call used below, declared by hand, since
+// <windows.h> defines names (INPUT and more) that clash with the game's
+extern "C" __declspec(dllimport) unsigned long __stdcall
+	GetModuleFileNameA(void *module, char *name, unsigned long size);
+#endif
 
 #include "globals.h"
 #include "helperFns.h"
@@ -616,6 +623,18 @@ int main(int argc, char** argv)
 		// Asciiverse: PACVIM_MAPS, set by av's start script, names the
 		// maps folder of a relocatable install
 		const char* mapsDir = getenv("PACVIM_MAPS");
+#ifdef _WIN32
+		// Asciiverse: no start script on Windows; the maps folder sits
+		// beside pacvim.exe
+		static char exeMaps[1024 + 8];
+		if (!(mapsDir && *mapsDir)) {
+			unsigned long n = GetModuleFileNameA(NULL, exeMaps, 1024);
+			while (n > 0 && exeMaps[n - 1] != '\\' && exeMaps[n - 1] != '/')
+				n--;
+			strcpy(exeMaps + n, "maps");
+			mapsDir = exeMaps;
+		}
+#endif
 		string mapName = string(mapsDir && *mapsDir ? mapsDir : MAPS_LOCATION) + "/map";
 		
 		// convert CURRENT_LEVEL to string, and load

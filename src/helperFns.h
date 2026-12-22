@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #ifdef __APPLE__
 #include <curses.h>
-#elif __FreeBSD__
+#elif defined(__FreeBSD__) || defined(_WIN32) // Asciiverse: and Windows (PDCurses)
 #include <curses.h>
 #else
 #include <cursesw.h>
