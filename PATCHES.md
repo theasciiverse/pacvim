@@ -22,7 +22,8 @@ Dockerfile. Debian packages 1.1.1 without patches of its own. The
   (PDCurses has no `cursesw.h`), and with no start script to set
   `PACVIM_MAPS`, `game.cpp` looks for `maps` beside `pacvim.exe`
   (`GetModuleFileNameA`, declared by hand: `<windows.h>` defines `INPUT`,
-  which clashes with the game's own).
+  which clashes with the game's own). `globals.h` includes `<string>`
+  for its `std::string`, which ncurses' `cursesw.h` brought in before.
 
 ## Packaging (new files)
 
